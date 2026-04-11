@@ -23,12 +23,35 @@ fun SudokuScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
+    if (uiState.isSolved){
+        AlertDialog(
+            onDismissRequest = { viewModel.dismissVictoryDialog() },
+            title = { Text("🏆 Победа!") },
+            text = { Text("Поздравляем! Вы успешно решили головоломку.") },
+            confirmButton = {
+                Button(onClick = onBackToMenu) {
+                    Text("Новая игра")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { viewModel.dismissVictoryDialog() }) {
+                    Text("Продолжить")
+                }
+            }
+        )
+    }
+
+
+
     if (uiState.isLoading) {
         Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             CircularProgressIndicator()
         }
         return
     }
+    
+    val highlightedNumber = uiState.selectedCell?.let { (row,col) ->
+        uiState.grid[row][col].takeIf { it != 0 } }
 
     Column(
         modifier = modifier.fillMaxSize().padding(16.dp),
@@ -43,7 +66,9 @@ fun SudokuScreen(
         SudokuGrid(
             modifier = Modifier.aspectRatio(1f).fillMaxWidth(0.8f),
             grid = uiState.grid,
+            initGrid = uiState.gridInit,
             selected = uiState.selectedCell,
+            highlightedNumber = highlightedNumber,
             onCellClick = { (row,col) -> viewModel.onCellClick(row,col)}
         )
         SudokuNumbers(

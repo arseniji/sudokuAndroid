@@ -26,13 +26,16 @@ class SudokuViewModel : ViewModel() {
         viewModelScope.launch(Dispatchers.Default) {
             val generator = SudokuGrid(difficulty)
             val puzzle = generator.grid.toListOfLists()
+            val solution = generator.solution.toListOfLists()
 
             withContext(Dispatchers.Main){
                 _uiState.update {
                     it.copy(
                         grid = puzzle,
                         gridInit = puzzle,
-                        isLoading = false
+                        solution = solution,
+                        isLoading = false,
+                        isSolved = false
                     )
                 }
             }
@@ -60,14 +63,17 @@ class SudokuViewModel : ViewModel() {
                 canUndo = true
             )
         }
+        checkWin()
     }
 
     fun onEraserClick(){
         val current = _uiState.value
-        val selected = current.selectedCell ?: return
+        val (row,col) = current.selectedCell ?: return
+
+        if (current.gridInit[row][col]!=0) return
 
         val newGrid = current.grid.map {row -> row.toMutableList()}
-        newGrid[selected.first][selected.second] = 0
+        newGrid[row][col] = 0
 
         _uiState.update {
             it.copy(
@@ -75,6 +81,7 @@ class SudokuViewModel : ViewModel() {
                 canUndo = true
             )
         }
+        checkWin()
     }
 
     fun onPencilModeToggle() { // не работает
@@ -94,4 +101,13 @@ class SudokuViewModel : ViewModel() {
 
     private fun Array<IntArray>.toListOfLists(): List<List<Int>> =
         this.map { it.toList() }
+
+    private fun checkWin(){
+        val state = _uiState.value
+        if (state.grid.any{row -> row.any{it == 0}}) return
+        if (state.grid == state.solution) _uiState.update { it.copy(isSolved = true) }
+    }
+    fun dismissVictoryDialog() {
+        _uiState.update { it.copy(isSolved = false) }
+    }
 }
