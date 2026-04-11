@@ -25,7 +25,9 @@ fun SudokuGrid(
     thickBorder: Dp = 3.dp,
     borderColor: Color = Color.Black,
     grid: List<List<Int>>,
+    initGrid: List<List<Int>>,
     selected: Pair<Int,Int>?,
+    highlightedNumber: Int?,
     onCellClick: (Pair<Int,Int>) -> Unit
 ){
     Box(modifier = modifier){
@@ -33,13 +35,15 @@ fun SudokuGrid(
             for(row in 0..8){
                 Row(modifier = Modifier.weight(1f)){
                     for(col in 0..8){
+                        val value = grid[row][col]
+                        val init = initGrid[row][col]
                         SudokuCell(
                             modifier = Modifier.weight(1f),
-                            value = grid[row][col],
+                            value = value,
+                            initValue = init,
                             selected = selected == (row to col),
-                            onClick = {
-                                onCellClick(row to col)
-                            }
+                            isHighlighted = highlightedNumber != null && value == highlightedNumber,
+                            onClick = { onCellClick(row to col) }
                         )
                     }
                 }
